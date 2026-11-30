@@ -102,20 +102,18 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: FalahColors.cream,
+        appBar: _buildAppBar(context, unreadNotifications),
         body: Stack(
           children: [
             SafeArea(
+              top: false,
               bottom: false,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // 1. الهيدر
-                    _buildHeader(context, unreadNotifications),
-                    const SizedBox(height: 18),
-
-                    // 2. التحية والموقع والشارات
+                    // 1. التحية والموقع
                     _buildGreetingSection(firstName, city),
                     const SizedBox(height: 18),
 
@@ -194,194 +192,169 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
     );
   }
 
-  // ── 1. الهيدر ──────────────────────────────────────────────────────────────
-  Widget _buildHeader(BuildContext context, int unreadCount) {
+  // ── 1. الهيدر الثابت (AppBar) ──────────────────────────────────────────────
+  PreferredSizeWidget _buildAppBar(BuildContext context, int unreadCount) {
     final initials = _appState.currentUser.avatarInitials;
-    return Row(
-      children: [
-        // يمين (RTL start): لوجو فلاح + الاسم
-        const AppLogo(size: 38),
-        const SizedBox(width: 10),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text(
-              'فلاح',
-              style: TextStyle(
-                color: FalahColors.darkGreen,
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                height: 1.1,
-              ),
-            ),
-            Text(
-              'الرئيسية',
-              style: TextStyle(
-                color: FalahColors.textMuted,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-
-        const Spacer(),
-
-        // يسار (RTL end): جرس الإشعارات + صورة المستخدم
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            InkWell(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => const Screen17Notifications()),
-              ),
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: const BoxDecoration(
-                  color: FalahColors.blobLighter,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.notifications_none_rounded,
+    return AppBar(
+      backgroundColor: FalahColors.cream,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      automaticallyImplyLeading: false,
+      toolbarHeight: 68,
+      titleSpacing: 16,
+      title: Row(
+        children: [
+          const AppLogo(size: 38),
+          const SizedBox(width: 10),
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'فلاح',
+                style: TextStyle(
                   color: FalahColors.darkGreen,
-                  size: 22,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  height: 1.1,
                 ),
               ),
-            ),
-            if (unreadCount > 0)
-              Positioned(
-                top: 8,
-                right: 9,
+              Text(
+                'الرئيسية',
+                style: TextStyle(
+                  color: FalahColors.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      actions: [
+        Center(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              InkWell(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const Screen17Notifications()),
+                ),
+                borderRadius: BorderRadius.circular(22),
                 child: Container(
-                  width: 9,
-                  height: 9,
-                  decoration: BoxDecoration(
-                    color: FalahColors.errorSoft,
+                  width: 42,
+                  height: 42,
+                  decoration: const BoxDecoration(
+                    color: FalahColors.blobLighter,
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: FalahColors.darkGreen,
+                    size: 22,
                   ),
                 ),
               ),
-          ],
+              if (unreadCount > 0)
+                Positioned(
+                  top: 8,
+                  right: 9,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(
+                      color: FalahColors.errorSoft,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 1.5),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         const SizedBox(width: 10),
-        InkWell(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => const Screen50ProfileSettingsHelp()),
-          ),
-          borderRadius: BorderRadius.circular(22),
-          child: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: FalahColors.darkGreen,
-              shape: BoxShape.circle,
-              border: Border.all(color: FalahColors.blobLight, width: 2),
+        Center(
+          child: InkWell(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => const Screen50ProfileSettingsHelp()),
             ),
-            alignment: Alignment.center,
-            child: Text(
-              initials,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
+            borderRadius: BorderRadius.circular(22),
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: FalahColors.darkGreen,
+                shape: BoxShape.circle,
+                border: Border.all(color: FalahColors.blobLight, width: 2),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initials,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
         ),
+        const SizedBox(width: 16),
       ],
     );
   }
 
   // ── 2. التحية والموقع ──────────────────────────────────────────────────────
   Widget _buildGreetingSection(String firstName, String city) {
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      '${_greetingText()}، $firstName',
-                      style: const TextStyle(
-                        color: FalahColors.textDark,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        height: 1.25,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  const Icon(
-                    Icons.eco_rounded,
-                    color: FalahColors.midGreen,
-                    size: 22,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 15,
-                    color: FalahColors.midGreen,
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      '$city، ليبيا',
-                      style: const TextStyle(
-                        color: FalahColors.textMuted,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: FalahColors.badgeGreenBg,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Text(
-                'موثّق بالسجل الزراعي',
-                style: TextStyle(
-                  color: FalahColors.badgeGreenText,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+            Flexible(
+              child: Text(
+                '${_greetingText()}، $firstName',
+                style: const TextStyle(
+                  color: FalahColors.textDark,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  height: 1.25,
                 ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(height: 6),
-            const Text(
-              'موسم الحصاد 2027',
-              style: TextStyle(
-                color: FalahColors.midGreen,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+            const SizedBox(width: 6),
+            const Icon(
+              Icons.eco_rounded,
+              color: FalahColors.midGreen,
+              size: 22,
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            const Icon(
+              Icons.location_on_outlined,
+              size: 15,
+              color: FalahColors.midGreen,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                '$city، ليبيا',
+                style: const TextStyle(
+                  color: FalahColors.textMuted,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
