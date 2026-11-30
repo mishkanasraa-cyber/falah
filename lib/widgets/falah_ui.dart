@@ -319,6 +319,7 @@ String? validatePassword(String? v) =>
 class FalahCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
   final Color? color;
 
@@ -326,6 +327,7 @@ class FalahCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
+    this.margin,
     this.onTap,
     this.color,
   });
@@ -333,6 +335,7 @@ class FalahCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final container = Container(
+      margin: margin,
       padding: padding,
       decoration: BoxDecoration(
         color: color ?? Colors.white,
@@ -350,13 +353,31 @@ class FalahCard extends StatelessWidget {
     );
 
     if (onTap == null) return container;
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
+    return Container(
+      margin: margin,
+      child: Material(
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(20),
-        child: container,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: color ?? Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: FalahColors.cardBorder, width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  offset: const Offset(0, 4),
+                  blurRadius: 12,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        ),
       ),
     );
   }
