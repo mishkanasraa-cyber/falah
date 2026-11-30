@@ -84,6 +84,10 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
       0,
       (sum, land) => sum + land.crops.length,
     );
+    final totalTrees = lands.fold<int>(
+      0,
+      (sum, land) => sum + land.totalTreesCount,
+    );
     final activeTransactions = lands
             .where(
               (l) =>
@@ -145,6 +149,7 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
                       totalHectares: totalHectares,
                       landsCount: lands.length,
                       totalCrops: totalCrops,
+                      totalTrees: totalTrees,
                       activeTransactions: activeTransactions,
                     ),
                     const SizedBox(height: 24),
@@ -612,6 +617,7 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
     required double totalHectares,
     required int landsCount,
     required int totalCrops,
+    required int totalTrees,
     required int activeTransactions,
   }) {
     return IntrinsicHeight(
@@ -636,9 +642,9 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
               icon: Icons.park_rounded,
               iconBgColor: FalahColors.badgeGreenBg,
               iconColor: FalahColors.midGreen,
-              value: totalCrops.toString(),
-              label: 'محصول مسجل',
-              pillText: totalCrops > 0 ? 'محاصيل نشطة' : 'لا توجد بعد',
+              value: totalTrees.toString(),
+              label: 'شجرة مثمرة',
+              pillText: totalCrops > 0 ? '$totalCrops محاصيل' : 'لا توجد بعد',
               pillBgColor: FalahColors.badgeGreenBg,
               pillTextColor: FalahColors.badgeGreenText,
             ),

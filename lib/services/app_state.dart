@@ -639,6 +639,7 @@ class AppState extends ChangeNotifier {
             cropType: 'أشجار الزيتون (شملالي وقروي)',
             season: 'شتوي / دائم',
             cultivatedAreaHectares: 8.0,
+            treesCount: 120,
             notes: 'أشجار مثمرة بعمر 15 سنة، ري تكميلي من البئر',
           ),
           CropItem(
@@ -646,6 +647,7 @@ class AppState extends ChangeNotifier {
             cropType: 'نخيل التمور (صعيدي وبستيان)',
             season: 'صيفي / دائم',
             cultivatedAreaHectares: 3.5,
+            treesCount: 40,
             notes: 'فسائل منتجة بجودة عالية',
           ),
         ],

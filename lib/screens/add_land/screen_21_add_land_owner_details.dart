@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../services/app_state.dart';
+import 'screen_23_add_land_choose_location_method.dart';
 
 class Screen21AddLandOwnerDetails extends StatefulWidget {
   const Screen21AddLandOwnerDetails({super.key});
@@ -76,11 +77,12 @@ class _Screen21AddLandOwnerDetailsState
 
     _appState.saveCurrentDraftToRecords();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم حفظ بيانات الأرض كمسودة داخل التطبيق.')),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const Screen23AddLandChooseLocationMethod(),
+      ),
     );
-
-    Navigator.pop(context);
   }
 
   @override
@@ -221,8 +223,8 @@ class _Screen21AddLandOwnerDetailsState
 
                 ElevatedButton.icon(
                   onPressed: _saveDraft,
-                  icon: const Icon(Icons.save_outlined),
-                  label: const Text('حفظ البيانات كمسودة'),
+                  icon: const Icon(Icons.map_outlined),
+                  label: const Text('حفظ والمتابعة لرسم الحدود'),
                 ),
               ],
             ),

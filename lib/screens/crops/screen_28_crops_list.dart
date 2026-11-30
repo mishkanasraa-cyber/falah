@@ -71,7 +71,9 @@ class Screen28CropsList extends StatelessWidget {
             const SizedBox(height: 6),
             Text('${land.recordNumber} • ${land.municipality}'),
             const SizedBox(height: 6),
-            Text('عدد المحاصيل: ${land.crops.length}'),
+            Text(
+              'عدد المحاصيل: ${land.crops.length}  •  إجمالي الأشجار: ${land.totalTreesCount} شجرة',
+            ),
             const Divider(height: 24),
             if (land.crops.isEmpty)
               const Text('لا توجد محاصيل مسجلة لهذه الأرض.')
@@ -102,6 +104,8 @@ class Screen28CropsList extends StatelessWidget {
             'المساحة المزروعة: '
             '${crop.cultivatedAreaHectares} هكتار',
           ),
+          if (crop.treesCount > 0)
+            Text('عدد الأشجار: ${crop.treesCount} شجرة'),
           if (notes.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text('ملاحظات: $notes'),

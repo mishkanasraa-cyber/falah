@@ -18,6 +18,7 @@ class _Screen29AddCropState extends State<Screen29AddCrop> {
   final _cropController = TextEditingController();
   final _seasonController = TextEditingController();
   final _areaController = TextEditingController();
+  final _treesController = TextEditingController();
   final _notesController = TextEditingController();
 
   String? _selectedLandId;
@@ -27,6 +28,7 @@ class _Screen29AddCropState extends State<Screen29AddCrop> {
     _cropController.dispose();
     _seasonController.dispose();
     _areaController.dispose();
+    _treesController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -53,11 +55,15 @@ class _Screen29AddCropState extends State<Screen29AddCrop> {
       return;
     }
 
+    final treesText = _treesController.text.trim();
+    final treesCount = treesText.isEmpty ? 0 : (int.tryParse(treesText) ?? 0);
+
     final crop = CropItem(
       id: 'CROP-${DateTime.now().microsecondsSinceEpoch}',
       cropType: _cropController.text.trim(),
       season: _seasonController.text.trim(),
       cultivatedAreaHectares: _parseArea(_areaController.text)!,
+      treesCount: treesCount,
       notes: _notesController.text.trim().isEmpty
           ? null
           : _notesController.text.trim(),
@@ -174,6 +180,24 @@ class _Screen29AddCropState extends State<Screen29AddCrop> {
 
                           if (area == null || !area.isFinite || area <= 0) {
                             return 'أدخلي مساحة رقمية أكبر من صفر';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _treesController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'عدد الأشجار (إن وجد)',
+                          hintText: 'مثال: 120',
+                        ),
+                        validator: (value) {
+                          final text = (value ?? '').trim();
+                          if (text.isEmpty) return null;
+                          final count = int.tryParse(text);
+                          if (count == null || count < 0) {
+                            return 'أدخل عدداً صحيحاً موجباً أو اتركه فارغاً';
                           }
                           return null;
                         },

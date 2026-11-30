@@ -87,6 +87,7 @@ class CropItem {
   final String cropType;
   final String season;
   final double cultivatedAreaHectares;
+  final int treesCount;
   final String? notes;
 
   CropItem({
@@ -94,6 +95,7 @@ class CropItem {
     required this.cropType,
     required this.season,
     required this.cultivatedAreaHectares,
+    this.treesCount = 0,
     this.notes,
   });
 
@@ -101,6 +103,7 @@ class CropItem {
     String? cropType,
     String? season,
     double? cultivatedAreaHectares,
+    int? treesCount,
     String? notes,
   }) {
     return CropItem(
@@ -108,6 +111,7 @@ class CropItem {
       cropType: cropType ?? this.cropType,
       season: season ?? this.season,
       cultivatedAreaHectares: cultivatedAreaHectares ?? this.cultivatedAreaHectares,
+      treesCount: treesCount ?? this.treesCount,
       notes: notes ?? this.notes,
     );
   }
@@ -236,6 +240,9 @@ class LandRecord {
     required this.createdAt,
     required this.updatedAt,
   });
+
+  int get totalTreesCount =>
+      crops.fold<int>(0, (sum, crop) => sum + crop.treesCount);
 
   LandRecord copyWith({
     String? recordNumber,
