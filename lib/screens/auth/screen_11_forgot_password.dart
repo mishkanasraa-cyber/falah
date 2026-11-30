@@ -35,7 +35,7 @@ class _Screen11ForgotPasswordState extends State<Screen11ForgotPassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: FalahColors.cream,
       body: Stack(
         children: [
           const TopLeftBlob(),

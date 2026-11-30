@@ -10,7 +10,7 @@ class Screen05Welcome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: FalahColors.cream,
       body: Stack(
         children: [
           // ── Top-left green blob ──

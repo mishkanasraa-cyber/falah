@@ -55,7 +55,7 @@ class _Screen07LoginState extends State<Screen07Login> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: FalahColors.cream,
       body: Stack(
         children: [
           // ── Top-left blob ──

@@ -123,7 +123,7 @@ class _Screen08CreateAccountState extends State<Screen08CreateAccount> {
     const gap = SizedBox(height: 12);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: FalahColors.cream,
       body: Stack(
         children: [
           // ── Top-left blob ──
