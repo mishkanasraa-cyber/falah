@@ -15,6 +15,16 @@ class FalahColors {
   static const hint        = Color(0xFF6B7A70);
   static const errorSoft   = Color(0xFFB3261E);
   static const errorBorder = Color(0xFFE5A4A0);
+
+  // ألوان شاشة الرئيسية للمزارع
+  static const goldAccent     = Color(0xFFF5D58E);
+  static const badgeGreenBg   = Color(0xFFD9F2DF);
+  static const badgeGreenText = Color(0xFF156B3D);
+  static const badgeAmberBg   = Color(0xFFFEF0D6);
+  static const badgeAmberText = Color(0xFFB4690E);
+  static const textDark       = Color(0xFF132A1E);
+  static const textMuted      = Color(0xFF64756B);
+  static const cardBorder     = Color(0xFFE9ECE4);
 }
 
 /// اللوقو: موجود في app_logo.dart (لا تعيدي تعريفه هنا)
@@ -300,3 +310,332 @@ String? validateLibyanPhone(String? v) {
 
 String? validatePassword(String? v) =>
     (v ?? '').length >= 8 ? null : 'كلمة المرور 8 خانات على الأقل';
+
+// ─────────────────────────────────────────────────────────────────────────────
+// مكونات شاشة الرئيسية المشتركة
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// بطاقة بيضاء موحدة بزوايا 20 وظل خفيف
+class FalahCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final Color? color;
+
+  const FalahCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.onTap,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final container = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: color ?? Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: FalahColors.cardBorder, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            offset: const Offset(0, 4),
+            blurRadius: 12,
+          ),
+        ],
+      ),
+      child: child,
+    );
+
+    if (onTap == null) return container;
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: container,
+      ),
+    );
+  }
+}
+
+/// عنوان قسم مع وصف اختياري، شارة، ورابط إجراء في اليسار
+class SectionTitle extends StatelessWidget {
+  final String title;
+  final String? subtitle;
+  final String? badgeText;
+  final String? actionLabel;
+  final VoidCallback? onActionTap;
+
+  const SectionTitle({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.badgeText,
+    this.actionLabel,
+    this.onActionTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  color: FalahColors.textDark,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (badgeText != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: FalahColors.badgeGreenBg,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  badgeText!,
+                  style: const TextStyle(
+                    color: FalahColors.badgeGreenText,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+            const Spacer(),
+            if (actionLabel != null && onActionTap != null)
+              GestureDetector(
+                onTap: onActionTap,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      actionLabel!,
+                      style: const TextStyle(
+                        color: FalahColors.midGreen,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 16,
+                      color: FalahColors.midGreen,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle!,
+            style: const TextStyle(
+              color: FalahColors.textMuted,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// بطاقة خدمة زراعية لشبكة 2×2
+class ServiceTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color iconBgColor;
+  final Color iconColor;
+  final VoidCallback? onTap;
+
+  const ServiceTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    this.iconBgColor = FalahColors.badgeGreenBg,
+    this.iconColor = FalahColors.darkGreen,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FalahCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: iconBgColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 22),
+              ),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                size: 18,
+                color: FalahColors.hint,
+              ),
+            ],
+          ),
+          const Spacer(),
+          Text(
+            title,
+            style: const TextStyle(
+              color: FalahColors.textDark,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: FalahColors.textMuted,
+              fontSize: 11,
+              height: 1.35,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// عنصر في قائمة آخر الإجراءات والمستجدات
+class ActivityTile extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String timeLabel;
+  final String badgeText;
+  final Color badgeBgColor;
+  final Color badgeTextColor;
+  final IconData icon;
+  final Color iconBgColor;
+  final Color iconColor;
+  final VoidCallback? onTap;
+
+  const ActivityTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.timeLabel,
+    required this.badgeText,
+    required this.badgeBgColor,
+    required this.badgeTextColor,
+    required this.icon,
+    required this.iconBgColor,
+    required this.iconColor,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FalahCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: iconBgColor,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          color: FalahColors.textDark,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: badgeBgColor,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        badgeText,
+                        style: TextStyle(
+                          color: badgeTextColor,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: FalahColors.textMuted,
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  timeLabel,
+                  style: const TextStyle(
+                    color: FalahColors.hint,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
