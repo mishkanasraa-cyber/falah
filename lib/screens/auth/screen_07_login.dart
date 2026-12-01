@@ -3,8 +3,8 @@ import '../../models/app_models.dart';
 import '../../services/app_state.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/falah_ui.dart';
-import '../home/14_farmer_home_screen.dart';
 import '../home/15_field_surveyor_home_screen.dart';
+import '../main_shell_screen.dart';
 import 'screen_08_create_account.dart';
 import 'screen_11_forgot_password.dart';
 
@@ -46,7 +46,9 @@ class _Screen07LoginState extends State<Screen07Login> {
     } else {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const Screen14FarmerHome()),
+        MaterialPageRoute(
+          builder: (_) => const MainShellScreen(initialIndex: 0),
+        ),
         (route) => false,
       );
     }

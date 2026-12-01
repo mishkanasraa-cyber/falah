@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
 import '../screens/notifications/17_notifications_screen.dart';
@@ -8,12 +9,15 @@ import 'app_logo.dart';
 import 'falah_dropdown_menu.dart';
 import 'falah_ui.dart';
 
+enum FalahAppBarStyle { gradient, cream, darkGreen }
+
 class FalahAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String? subtitle;
   final List<Widget>? customActions;
   final bool showDropdownMenu;
-  final bool isCreamHeader;
+  final bool showLogo;
+  final FalahAppBarStyle style;
 
   const FalahAppBar({
     super.key,
@@ -21,18 +25,30 @@ class FalahAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.subtitle,
     this.customActions,
     this.showDropdownMenu = true,
-  }) : isCreamHeader = false;
+  })  : style = FalahAppBarStyle.gradient,
+        showLogo = false;
 
   const FalahAppBar.cream({
     super.key,
     this.title = 'فلاح',
     this.subtitle = 'الرئيسية',
     this.customActions,
+    this.showLogo = true,
   })  : showDropdownMenu = false,
-        isCreamHeader = true;
+        style = FalahAppBarStyle.cream;
+
+  const FalahAppBar.darkGreen({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.customActions,
+    this.showLogo = true,
+  })  : showDropdownMenu = false,
+        style = FalahAppBarStyle.darkGreen;
 
   @override
-  Size get preferredSize => Size.fromHeight(isCreamHeader ? 68 : kToolbarHeight + 24);
+  Size get preferredSize =>
+      Size.fromHeight(style == FalahAppBarStyle.gradient ? kToolbarHeight + 24 : 68);
 
   void _openDropdownMenu(BuildContext context, GlobalKey buttonKey) {
     final renderBox = buttonKey.currentContext?.findRenderObject() as RenderBox?;
@@ -56,8 +72,12 @@ class FalahAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final appState = AppState();
-    if (isCreamHeader) {
-      return _buildCreamAppBar(context, appState);
+    if (style != FalahAppBarStyle.gradient) {
+      return _buildStyledAppBar(
+        context,
+        appState,
+        isDark: style == FalahAppBarStyle.darkGreen,
+      );
     }
     final GlobalKey menuButtonKey = GlobalKey();
 
@@ -152,125 +172,187 @@ class FalahAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
-  Widget _buildCreamAppBar(BuildContext context, AppState appState) {
-    final unreadCount = appState.notifications.where((n) => !n.isRead).length;
-    final initials = appState.currentUser.avatarInitials;
+  Widget _buildStyledAppBar(
+    BuildContext context,
+    AppState appState, {
+    required bool isDark,
+  }) {
+    final bgColor = isDark ? AppColors.forestDark : FalahColors.cream;
+    final titleColor = isDark ? Colors.white : FalahColors.darkGreen;
+    final subtitleColor =
+        isDark ? Colors.white.withValues(alpha: 0.85) : FalahColors.textMuted;
+    final bellBg =
+        isDark ? Colors.white.withValues(alpha: 0.14) : FalahColors.blobLighter;
+    final bellIconColor = isDark ? Colors.white : FalahColors.darkGreen;
+    final avatarBg =
+        isDark ? Colors.white.withValues(alpha: 0.18) : FalahColors.darkGreen;
+    final avatarBorder =
+        isDark ? Colors.white.withValues(alpha: 0.45) : FalahColors.blobLight;
 
-    return AppBar(
-      backgroundColor: FalahColors.cream,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      automaticallyImplyLeading: false,
-      toolbarHeight: 68,
-      titleSpacing: 16,
-      title: Row(
-        children: [
-          const AppLogo(size: 38),
-          const SizedBox(width: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+    return ListenableBuilder(
+      listenable: appState,
+      builder: (context, _) {
+        final unreadCount =
+            appState.notifications.where((n) => !n.isRead).length;
+        final initials = appState.currentUser.avatarInitials;
+
+        return AppBar(
+          backgroundColor: bgColor,
+          foregroundColor: titleColor,
+          iconTheme: IconThemeData(color: titleColor),
+          systemOverlayStyle:
+              isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          automaticallyImplyLeading: isDark,
+          toolbarHeight: 68,
+          titleSpacing: 16,
+          title: Row(
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: FalahColors.darkGreen,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  height: 1.1,
+              if (showLogo) ...[
+                if (isDark)
+                  Container(
+                    width: 38,
+                    height: 38,
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: FalahColors.cream,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const AppLogo(size: 28),
+                  )
+                else
+                  const AppLogo(size: 38),
+                const SizedBox(width: 10),
+              ],
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: titleColor,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        height: 1.15,
+                      ),
+                    ),
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: subtitleColor,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              if (subtitle != null)
-                Text(
-                  subtitle!,
-                  style: const TextStyle(
-                    color: FalahColors.textMuted,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
             ],
           ),
-        ],
-      ),
-      actions: [
-        ...?customActions,
-        Center(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              InkWell(
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const Screen17Notifications(),
-                  ),
-                ),
-                borderRadius: BorderRadius.circular(22),
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: const BoxDecoration(
-                    color: FalahColors.blobLighter,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: FalahColors.darkGreen,
-                    size: 22,
-                  ),
-                ),
-              ),
-              if (unreadCount > 0)
-                Positioned(
-                  top: 8,
-                  right: 9,
-                  child: Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: FalahColors.errorSoft,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
+          actions: [
+            ...?customActions,
+            Center(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const Screen17Notifications(),
+                      ),
+                    ),
+                    borderRadius: BorderRadius.circular(22),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: bellBg,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        color: bellIconColor,
+                        size: 22,
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Center(
-          child: InkWell(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const Screen50ProfileSettingsHelp(),
+                  if (unreadCount > 0)
+                    Positioned(
+                      top: 7,
+                      right: 8,
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: FalahColors.errorSoft,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isDark ? bgColor : Colors.white,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: FalahColors.darkGreen,
-                shape: BoxShape.circle,
-                border: Border.all(color: FalahColors.blobLight, width: 2),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initials,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+            const SizedBox(width: 10),
+            Center(
+              child: InkWell(
+                onTap: () {
+                  final shell = FalahShellScope.maybeOf(context);
+                  if (shell != null) {
+                    shell.onSelectTab(3);
+                    return;
+                  }
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const Screen50ProfileSettingsHelp(),
+                    ),
+                  );
+                },
+                borderRadius: BorderRadius.circular(22),
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: avatarBg,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: avatarBorder, width: 1.5),
+                  ),
+                  alignment: Alignment.center,
+                  child: initials.trim().isNotEmpty && initials.trim() != '؟'
+                      ? Text(
+                          initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.person_outline_rounded,
+                          color: Colors.white,
+                          size: 21,
+                        ),
                 ),
               ),
             ),
-          ),
-        ),
-        const SizedBox(width: 16),
-      ],
+            const SizedBox(width: 16),
+          ],
+        );
+      },
     );
   }
 }

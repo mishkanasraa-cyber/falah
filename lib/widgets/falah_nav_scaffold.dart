@@ -4,9 +4,8 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
 import '../models/app_models.dart';
 import '../services/app_state.dart';
-import '../screens/home/14_farmer_home_screen.dart';
 import '../screens/home/15_field_surveyor_home_screen.dart';
-import '../screens/lands/18_my_lands_screen.dart';
+import '../screens/main_shell_screen.dart';
 import '../screens/services/16_services_center_screen.dart';
 import '../screens/notifications/17_notifications_screen.dart';
 import '../screens/profile/screen_50_profile_settings_help.dart';
@@ -137,7 +136,7 @@ class FalahNavScaffold extends StatelessWidget {
               MaterialPageRoute(
                 builder: (_) => newRole == UserRole.fieldSurveyor
                     ? const Screen15FieldSurveyorHome()
-                    : const Screen14FarmerHome(),
+                    : const MainShellScreen(initialIndex: 0),
               ),
             );
           },
@@ -260,10 +259,10 @@ class FalahNavScaffold extends StatelessWidget {
       case 0:
         target = appState.currentRole == UserRole.fieldSurveyor
             ? const Screen15FieldSurveyorHome()
-            : const Screen14FarmerHome();
+            : const MainShellScreen(initialIndex: 0);
         break;
       case 1:
-        target = const Screen18MyLands();
+        target = const MainShellScreen(initialIndex: 1);
         break;
       case 2:
         target = const Screen16ServicesCenter();
@@ -272,10 +271,10 @@ class FalahNavScaffold extends StatelessWidget {
         target = const Screen17Notifications();
         break;
       case 4:
-        target = const Screen50ProfileSettingsHelp();
+        target = const MainShellScreen(initialIndex: 3);
         break;
       default:
-        target = const Screen14FarmerHome();
+        target = const MainShellScreen(initialIndex: 0);
     }
 
     Navigator.pushReplacement(

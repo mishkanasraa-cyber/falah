@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../services/app_state.dart';
+import '../../widgets/falah_app_bar.dart';
+import '../../widgets/falah_ui.dart';
 
 class Screen50ProfileSettingsHelp extends StatelessWidget {
   const Screen50ProfileSettingsHelp({super.key});
@@ -40,6 +42,7 @@ class Screen50ProfileSettingsHelp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = AppState();
+    final bottomPadding = 110.0 + MediaQuery.paddingOf(context).bottom;
 
     return AnimatedBuilder(
       animation: appState,
@@ -47,15 +50,17 @@ class Screen50ProfileSettingsHelp extends StatelessWidget {
         final user = appState.currentUser;
 
         return Scaffold(
-          backgroundColor: AppColors.warmBackground,
-          appBar: AppBar(
-            title: const Text('الحساب والمساعدة'),
-            backgroundColor: AppColors.forestDarkest,
-            foregroundColor: Colors.white,
+          backgroundColor: FalahColors.cream,
+          appBar: const FalahAppBar.darkGreen(
+            title: 'حسابي',
+            subtitle: 'الحساب والمساعدة',
+            showLogo: true,
           ),
           body: SafeArea(
+            top: false,
+            bottom: false,
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.fromLTRB(20, 20, 20, bottomPadding),
               children: [
                 Center(
                   child: CircleAvatar(

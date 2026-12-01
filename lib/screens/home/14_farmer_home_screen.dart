@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/app_models.dart';
 import '../../services/app_state.dart';
 import '../../services/weather_service.dart';
-import '../../widgets/app_logo.dart';
+import '../../widgets/falah_app_bar.dart';
 import '../../widgets/falah_ui.dart';
 import '../../widgets/weather_card.dart';
 import '../add_land/screen_21_add_land_owner_details.dart';
@@ -14,7 +14,6 @@ import '../crops/screen_28_crops_list.dart';
 import '../lands/18_my_lands_screen.dart';
 import '../lands/screen_20_land_record_details.dart';
 import '../notifications/17_notifications_screen.dart';
-import '../profile/screen_50_profile_settings_help.dart';
 import '../review/38_track_review_status_screen.dart';
 import '../supplies/screen_46_agricultural_supplies_catalog.dart';
 
@@ -68,6 +67,18 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
     return 'مساء الخير';
   }
 
+  void _openTabOrPush(BuildContext context, int tabIndex, Widget fallbackPage) {
+    final shell = FalahShellScope.maybeOf(context);
+    if (shell != null) {
+      shell.onSelectTab(tabIndex);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => fallbackPage),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lands = _appState.lands;
@@ -97,220 +108,94 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
             .length +
         _appState.ministryOrders.length;
 
-    final unreadNotifications =
-        _appState.notifications.where((n) => !n.isRead).length;
-
     final firstLandWithCoords = lands.isNotEmpty ? lands.first : null;
+    final bottomPadding = 110.0 + MediaQuery.paddingOf(context).bottom;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: FalahColors.cream,
-        appBar: _buildAppBar(context, unreadNotifications),
-        body: Stack(
-          children: [
-            SafeArea(
-              top: false,
-              bottom: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // 1. التحية والموقع
-                    _buildGreetingSection(firstName, city),
-                    const SizedBox(height: 18),
-
-                    // 3. بطاقة "مزرعتك في مكان واحد"
-                    _buildHeroFarmCard(
-                      context,
-                      landsCount: lands.length,
-                      firstLand: firstLandWithCoords,
-                    ),
-                    const SizedBox(height: 16),
-
-                    // 4. بطاقة الطقس + سطر نصيحة الري
-                    _buildWeatherSection(),
-                    const SizedBox(height: 22),
-
-                    // 5. نظرة على مزارعك
-                    SectionTitle(
-                      title: 'نظرة على مزارعك',
-                      badgeText: 'مباشر',
-                      actionLabel: 'تقرير الحيازة',
-                      onActionTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const Screen18MyLands()),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildStatsRow(
-                      totalHectares: totalHectares,
-                      landsCount: lands.length,
-                      totalCrops: totalCrops,
-                      totalTrees: totalTrees,
-                      activeTransactions: activeTransactions,
-                    ),
-                    const SizedBox(height: 24),
-
-                    // 6. الخدمات الزراعية الإلكترونية (2×2)
-                    const SectionTitle(
-                      title: 'الخدمات الزراعية الإلكترونية',
-                      subtitle:
-                          'إدارة وتوثيق حيازاتك بسهولة عبر منظومة فلاح',
-                    ),
-                    const SizedBox(height: 12),
-                    _buildServicesGrid(context, lands),
-                    const SizedBox(height: 20),
-
-                    // 7. بنر مرشد فلاح الذكي
-                    _buildAiAssistantBanner(context),
-                    const SizedBox(height: 14),
-
-                    // بطاقة مستلزمات الإنتاج المدعومة
-                    _buildSuppliesCard(context),
-                    const SizedBox(height: 24),
-
-                    // 8. آخر الإجراءات والمستجدات (3 عناصر)
-                    SectionTitle(
-                      title: 'آخر الإجراءات والمستجدات',
-                      actionLabel: 'السجل الشامل',
-                      onActionTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => const Screen17Notifications()),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    _buildRecentActivities(context),
-                  ],
-                ),
-              ),
-            ),
-
-            // 9. شريط التنقل السفلي العائم
-            _buildFloatingBottomNav(context),
-          ],
+        appBar: const FalahAppBar.darkGreen(
+          title: 'فلاح',
+          subtitle: 'الرئيسية',
+          showLogo: true,
         ),
-      ),
-    );
-  }
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, bottomPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 1. التحية والموقع
+                _buildGreetingSection(firstName, city),
+                const SizedBox(height: 18),
 
-  // ── 1. الهيدر الثابت (AppBar) ──────────────────────────────────────────────
-  PreferredSizeWidget _buildAppBar(BuildContext context, int unreadCount) {
-    final initials = _appState.currentUser.avatarInitials;
-    return AppBar(
-      backgroundColor: FalahColors.cream,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      automaticallyImplyLeading: false,
-      toolbarHeight: 68,
-      titleSpacing: 16,
-      title: Row(
-        children: [
-          const AppLogo(size: 38),
-          const SizedBox(width: 10),
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'فلاح',
-                style: TextStyle(
-                  color: FalahColors.darkGreen,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  height: 1.1,
-                ),
-              ),
-              Text(
-                'الرئيسية',
-                style: TextStyle(
-                  color: FalahColors.textMuted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      actions: [
-        Center(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              InkWell(
-                onTap: () => Navigator.push(
+                // 3. بطاقة "مزرعتك في مكان واحد"
+                _buildHeroFarmCard(
                   context,
-                  MaterialPageRoute(
-                      builder: (_) => const Screen17Notifications()),
+                  landsCount: lands.length,
+                  firstLand: firstLandWithCoords,
                 ),
-                borderRadius: BorderRadius.circular(22),
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: const BoxDecoration(
-                    color: FalahColors.blobLighter,
-                    shape: BoxShape.circle,
+                const SizedBox(height: 16),
+
+                // 4. بطاقة الطقس + سطر نصيحة الري
+                _buildWeatherSection(),
+                const SizedBox(height: 22),
+
+                // 5. نظرة على مزارعك
+                SectionTitle(
+                  title: 'نظرة على مزارعك',
+                  badgeText: 'مباشر',
+                  actionLabel: 'تقرير الحيازة',
+                  onActionTap: () =>
+                      _openTabOrPush(context, 1, const Screen18MyLands()),
+                ),
+                const SizedBox(height: 12),
+                _buildStatsRow(
+                  totalHectares: totalHectares,
+                  landsCount: lands.length,
+                  totalCrops: totalCrops,
+                  totalTrees: totalTrees,
+                  activeTransactions: activeTransactions,
+                ),
+                const SizedBox(height: 24),
+
+                // 6. الخدمات الزراعية الإلكترونية (2×2)
+                const SectionTitle(
+                  title: 'الخدمات الزراعية الإلكترونية',
+                  subtitle: 'إدارة وتوثيق حيازاتك بسهولة عبر منظومة فلاح',
+                ),
+                const SizedBox(height: 12),
+                _buildServicesGrid(context, lands),
+                const SizedBox(height: 20),
+
+                // 7. بنر مرشد فلاح الذكي
+                _buildAiAssistantBanner(context),
+                const SizedBox(height: 14),
+
+                // بطاقة مستلزمات الإنتاج المدعومة
+                _buildSuppliesCard(context),
+                const SizedBox(height: 24),
+
+                // 8. آخر الإجراءات والمستجدات (3 عناصر)
+                SectionTitle(
+                  title: 'آخر الإجراءات والمستجدات',
+                  actionLabel: 'السجل الشامل',
+                  onActionTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const Screen17Notifications()),
                   ),
-                  child: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: FalahColors.darkGreen,
-                    size: 22,
-                  ),
                 ),
-              ),
-              if (unreadCount > 0)
-                Positioned(
-                  top: 8,
-                  right: 9,
-                  child: Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: FalahColors.errorSoft,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        Center(
-          child: InkWell(
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => const Screen50ProfileSettingsHelp()),
-            ),
-            borderRadius: BorderRadius.circular(22),
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: FalahColors.darkGreen,
-                shape: BoxShape.circle,
-                border: Border.all(color: FalahColors.blobLight, width: 2),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initials,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+                const SizedBox(height: 12),
+                _buildRecentActivities(context),
+              ],
             ),
           ),
         ),
-        const SizedBox(width: 16),
-      ],
+      ),
     );
   }
 
@@ -519,10 +404,10 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
                         child: SizedBox(
                           height: 46,
                           child: OutlinedButton(
-                            onPressed: () => Navigator.push(
+                            onPressed: () => _openTabOrPush(
                               context,
-                              MaterialPageRoute(
-                                  builder: (_) => const Screen18MyLands()),
+                              1,
+                              const Screen18MyLands(),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,
@@ -700,9 +585,10 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
                   icon: Icons.map_outlined,
                   iconBgColor: FalahColors.badgeGreenBg,
                   iconColor: FalahColors.midGreen,
-                  onTap: () => Navigator.push(
+                  onTap: () => _openTabOrPush(
                     context,
-                    MaterialPageRoute(builder: (_) => const Screen18MyLands()),
+                    1,
+                    const Screen18MyLands(),
                   ),
                 ),
               ),
@@ -721,10 +607,10 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
                   icon: Icons.grass_rounded,
                   iconBgColor: FalahColors.badgeGreenBg,
                   iconColor: FalahColors.midGreen,
-                  onTap: () => Navigator.push(
+                  onTap: () => _openTabOrPush(
                     context,
-                    MaterialPageRoute(
-                        builder: (_) => const Screen28CropsList()),
+                    2,
+                    const Screen28CropsList(),
                   ),
                 ),
               ),
@@ -1056,73 +942,6 @@ class _Screen14FarmerHomeState extends State<Screen14FarmerHome> {
       }).toList(),
     );
   }
-
-  // ── 9. شريط التنقل السفلي العائم ───────────────────────────────────────────
-  Widget _buildFloatingBottomNav(BuildContext context) {
-    return Positioned(
-      left: 16,
-      right: 16,
-      bottom: 16,
-      child: SafeArea(
-        top: false,
-        child: Container(
-          height: 68,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(34),
-            border: Border.all(color: FalahColors.cardBorder),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                offset: const Offset(0, 6),
-                blurRadius: 20,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _BottomNavItem(
-                label: 'الرئيسية',
-                icon: Icons.grid_view_rounded,
-                isActive: true,
-                onTap: () {},
-              ),
-              _BottomNavItem(
-                label: 'أراضي',
-                icon: Icons.map_outlined,
-                isActive: false,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const Screen18MyLands()),
-                ),
-              ),
-              _BottomNavItem(
-                label: 'المحاصيل',
-                icon: Icons.eco_outlined,
-                isActive: false,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const Screen28CropsList()),
-                ),
-              ),
-              _BottomNavItem(
-                label: 'حسابي',
-                icon: Icons.person_outline_rounded,
-                isActive: false,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (_) => const Screen50ProfileSettingsHelp()),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // ── بطاقة إحصائية داخلية ───────────────────────────────────────────────────────
@@ -1205,55 +1024,6 @@ class _StatCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ── عنصر شريط التنقل السفلي العائم ────────────────────────────────────────────
-class _BottomNavItem extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isActive;
-  final VoidCallback onTap;
-
-  const _BottomNavItem({
-    required this.label,
-    required this.icon,
-    required this.isActive,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: isActive ? FalahColors.badgeGreenBg : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 21,
-              color: isActive ? FalahColors.darkGreen : FalahColors.textMuted,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-                color: isActive ? FalahColors.darkGreen : FalahColors.textMuted,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

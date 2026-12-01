@@ -99,14 +99,16 @@ class _Screen18MyLandsState extends State<Screen18MyLands> {
   Widget build(BuildContext context) {
     final lands = _filteredLands;
     final mapPoints = _mapPoints;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: FalahColors.cream,
-        appBar: FalahAppBar.cream(
-          title: 'فلاح',
-          subtitle: 'أراضيّ',
+        appBar: const FalahAppBar.darkGreen(
+          title: 'أراضيّ',
+          subtitle: 'سجل الحيازات الزراعية',
+          showLogo: true,
         ),
         body: Column(
           children: [
@@ -122,9 +124,9 @@ class _Screen18MyLandsState extends State<Screen18MyLands> {
             // ── Land List / Empty State ────────────────────────────────────
             Expanded(
               child: lands.isEmpty
-                  ? _buildEmptyState()
+                  ? _buildEmptyState(bottomInset)
                   : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                      padding: EdgeInsets.fromLTRB(16, 8, 16, 115 + bottomInset),
                       itemCount: lands.length,
                       itemBuilder: (context, index) =>
                           _buildLandCard(lands[index]),
@@ -135,7 +137,7 @@ class _Screen18MyLandsState extends State<Screen18MyLands> {
 
         // ── FAB: تسجيل أرض ────────────────────────────────────────────────
         floatingActionButton: Padding(
-          padding: const EdgeInsets.only(bottom: 72),
+          padding: EdgeInsets.only(bottom: 80 + bottomInset),
           child: FloatingActionButton.extended(
             backgroundColor: FalahColors.darkGreen,
             foregroundColor: Colors.white,
@@ -149,9 +151,6 @@ class _Screen18MyLandsState extends State<Screen18MyLands> {
           ),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
-
-        // ── Bottom Nav ─────────────────────────────────────────────────────
-        bottomNavigationBar: _buildBottomNav(),
       ),
     );
   }
@@ -433,10 +432,10 @@ class _Screen18MyLandsState extends State<Screen18MyLands> {
 
   // ── Empty State ───────────────────────────────────────────────────────────
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(double bottomInset) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(32, 24, 32, 110 + bottomInset),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -478,68 +477,6 @@ class _Screen18MyLandsState extends State<Screen18MyLands> {
               icon: const Icon(Icons.add_rounded),
               label: const Text('تسجيل أرض',
                   style: TextStyle(fontWeight: FontWeight.w700)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ── Bottom Nav ────────────────────────────────────────────────────────────
-
-  Widget _buildBottomNav() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _navItem(Icons.home_rounded, 'الرئيسية', false, onTap: () {
-                Navigator.pop(context);
-              }),
-              _navItem(Icons.map_outlined, 'أراضي', true),
-              _navItem(Icons.grass_rounded, 'المحاصيل', false, onTap: () {
-                // TODO: navigate to crops screen
-              }),
-              _navItem(Icons.person_outline_rounded, 'حسابي', false, onTap: () {
-                // TODO: navigate to profile screen
-              }),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _navItem(IconData icon, String label, bool active,
-      {VoidCallback? onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon,
-                size: 24,
-                color: active ? FalahColors.darkGreen : FalahColors.textMuted),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                color:
-                    active ? FalahColors.darkGreen : FalahColors.textMuted,
-                fontWeight:
-                    active ? FontWeight.w700 : FontWeight.w500,
-              ),
             ),
           ],
         ),

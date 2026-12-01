@@ -3,8 +3,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../models/app_models.dart';
 import '../../services/app_state.dart';
-import '../home/14_farmer_home_screen.dart';
 import '../home/15_field_surveyor_home_screen.dart';
+import '../main_shell_screen.dart';
 
 class Screen13AccountCreated extends StatelessWidget {
   const Screen13AccountCreated({super.key});
@@ -130,7 +130,9 @@ class Screen13AccountCreated extends StatelessWidget {
                   } else {
                     Navigator.pushAndRemoveUntil(
                       context,
-                      MaterialPageRoute(builder: (_) => const Screen14FarmerHome()),
+                      MaterialPageRoute(
+                        builder: (_) => const MainShellScreen(initialIndex: 0),
+                      ),
                       (route) => false,
                     );
                   }

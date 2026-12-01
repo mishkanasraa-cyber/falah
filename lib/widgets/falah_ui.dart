@@ -660,3 +660,21 @@ class ActivityTile extends StatelessWidget {
     );
   }
 }
+
+/// Provides tab-switching capability to screens hosted inside MainShellScreen.
+class FalahShellScope extends InheritedWidget {
+  final ValueChanged<int> onSelectTab;
+
+  const FalahShellScope({
+    super.key,
+    required this.onSelectTab,
+    required super.child,
+  });
+
+  static FalahShellScope? maybeOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<FalahShellScope>();
+  }
+
+  @override
+  bool updateShouldNotify(FalahShellScope oldWidget) => false;
+}

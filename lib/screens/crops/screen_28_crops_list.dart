@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/app_models.dart';
 import '../../services/app_state.dart';
+import '../../widgets/falah_app_bar.dart';
+import '../../widgets/falah_ui.dart';
 
 class Screen28CropsList extends StatelessWidget {
   final LandRecord? landRecord;
@@ -13,6 +15,7 @@ class Screen28CropsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final appState = AppState();
     final selectedLandId = landRecord?.id;
+    final bottomPadding = 110.0 + MediaQuery.paddingOf(context).bottom;
 
     return AnimatedBuilder(
       animation: appState,
@@ -22,17 +25,19 @@ class Screen28CropsList extends StatelessWidget {
         }).toList();
 
         return Scaffold(
-          backgroundColor: AppColors.warmBackground,
-          appBar: AppBar(
-            title: const Text('المحاصيل المسجلة'),
-            backgroundColor: AppColors.forestDarkest,
-            foregroundColor: Colors.white,
+          backgroundColor: FalahColors.cream,
+          appBar: const FalahAppBar.darkGreen(
+            title: 'المحاصيل',
+            subtitle: 'المحاصيل المسجلة',
+            showLogo: true,
           ),
           body: SafeArea(
+            top: false,
+            bottom: false,
             child: records.isEmpty
-                ? const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(24),
+                ? Padding(
+                    padding: EdgeInsets.fromLTRB(24, 24, 24, bottomPadding),
+                    child: const Center(
                       child: Text(
                         'لا توجد سجلات أراضٍ لعرض محاصيلها.',
                         textAlign: TextAlign.center,
@@ -40,7 +45,7 @@ class Screen28CropsList extends StatelessWidget {
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, bottomPadding),
                     itemCount: records.length,
                     itemBuilder: (context, index) {
                       return _buildLandCard(records[index]);
